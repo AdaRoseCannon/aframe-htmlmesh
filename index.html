@@ -103,6 +103,7 @@
 		<a-entity text="value:Hello" position="0 1.5 -1" id="textEl"></a-entity>
 		<a-entity text="" position="0 1.4 -1" id="numberEl"></a-entity>
 		<a-entity html="cursor:#cursor;html:#my-interface" shadow position="0.25 1.5 -0.5"></a-entity>
+		<a-entity html="cursor:#cursor;html:#wrap-test" shadow position="-0.25 1.5 -0.5"></a-entity>
 	</a-scene>
 
 	<div id="dom-overlay">
@@ -137,6 +138,20 @@
 				<input oninput="handleNumber(this)" type="number" id="myNumber">
 			</fieldset>
 			<button onclick="AFRAME.scenes[0].exitVR()" style="display: block;">Exit Immersive</button>
+		</section>
+		<section id="wrap-test" style="position: relative; width:300px; display: inline-block; vertical-align: top; background:#222; color:#eee; font:12px/1.4 sans-serif; padding:6px; margin:0;">
+			<div>This is a long English sentence used to check whether wrapped lines after the first one are drawn by HTMLMesh.</div>
+			<div style="margin-top:8px">これは折り返しの確認用の長い日本語の文です。HTMLMesh に描いたときに二行目以降がどう出るかを見ます。</div>
+			<button style="margin-top:8px;width:150px">Reset all settings to their default values</button>
+			<div style="margin-top:8px">Inline elements: this sentence has a <b>bold part that also wraps across the line end</b> and a <span style="color:#8cf">colored span</span> in the middle of it.</div>
+			<div style="margin-top:8px;text-align:center">Centered text that wraps onto a second line in the panel.</div>
+			<div style="margin-top:8px">和英混じり：Quest 3 の WebXR で HTMLMesh を使うと、長い説明文の2行目が消えます 🙂 emoji test.</div>
+			<div style="margin-top:8px;text-align:justify">Justified text: the browser stretches the spaces of every line except the last one to fill the full width.</div>
+			<div style="margin-top:8px;letter-spacing:2px">Letter spacing of two pixels on a wrapping line of text.</div>
+			<div style="margin-top:8px;overflow-wrap:anywhere">URL: https://example.com/a/very/long/path/without/any/spaces/that/must/break/somewhere</div>
+			<div style="margin-top:8px">한국어 문장도 줄바꿈이 되는지 확인합니다. 두 번째 줄이 그려지는지 봅니다.</div>
+			<div style="margin-top:8px" dir="rtl">هذا نص عربي طويل للتحقق من التفاف الأسطر في HTMLMesh عند عرضه.</div>
+			<div style="margin-top:8px">Short single line.</div>
 		</section>
 	</div>
 	<script>
