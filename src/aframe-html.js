@@ -58,8 +58,6 @@ AFRAME.registerComponent('html', {
 		if (!this.data.html) return;
 		const mesh = new HTMLMesh(this.data.html);
 		this.el.setObject3D('html', mesh);
-		this.data.html.addEventListener('input', this.rerender);
-		this.data.html.addEventListener('change', this.rerender);
 		this.cursor = this.data.cursor ? this.data.cursor.object3D : null;
 	},
 	tick() {
@@ -103,8 +101,6 @@ AFRAME.registerComponent('html', {
 		const mesh = this.el.getObject3D('html');
 		if (mesh) {
 			this.el.removeObject3D('html');
-			this.data.html.removeEventListener('input', this.rerender);
-			this.data.html.removeEventListener('change', this.rerender);
 			mesh.dispose();
 		}
 		this.activeRaycaster = null;
