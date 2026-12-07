@@ -38,6 +38,22 @@ You can find on the A-Frame wiki the [supported and not supported css features](
 
 ![image](https://user-images.githubusercontent.com/4225330/167301172-50270499-ac85-4b14-a25e-f82454b19cb0.png)
 
+### Hover style on buttons
+
+The CSS `:hover` pseudo-class doesn't work with the cursor in the scene. Instead, the component adds a
+`hover` class to the `<button>` the cursor is on, so add a `.hover` rule next to your `:hover` rule:
+
+```css
+button:hover,
+button.hover {
+  background: hotpink;
+}
+```
+
+CSS transitions are disabled on the buttons (the component sets `transition-property: none` on them),
+the style changes immediately. The element is drawn only once when the class changes, not during the
+transition, and in VR the page is not rendered so a transition would never progress.
+
 <!--DOCS-->
 ### html component
 
