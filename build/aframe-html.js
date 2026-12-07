@@ -1,7 +1,7 @@
 (function (three) {
 	'use strict';
 
-	// This is a copy of https://github.com/mrdoob/three.js/blob/f359be808224b3ed6dbeb44091ac85ac16eda0cb/examples/jsm/interactive/HTMLMesh.js
+	// This is a copy of https://github.com/mrdoob/three.js/blob/7945b231aa2a747dbaf3c1dd5a2a2cac1730a97f/examples/jsm/interactive/HTMLMesh.js
 
 	/**
 	 * This class can be used to render a DOM element onto a canvas and use it as a texture
@@ -44,6 +44,7 @@
 			 */
 			this._onEvent = onEvent.bind( this );
 
+			this.addEventListener( 'mouseleave', this._onEvent );
 			this.addEventListener( 'mousedown', this._onEvent );
 			this.addEventListener( 'mousemove', this._onEvent );
 			this.addEventListener( 'mouseup', this._onEvent );
@@ -78,6 +79,7 @@
 
 			canvases.delete( this.material.map.dom );
 
+			this.removeEventListener( 'mouseleave', this._onEvent );
 			this.removeEventListener( 'mousedown', this._onEvent );
 			this.removeEventListener( 'mousemove', this._onEvent );
 			this.removeEventListener( 'mouseup', this._onEvent );
@@ -417,6 +419,21 @@
 
 		}
 
+		function getStyleForElement( element ) {
+
+			// In VR the page is not rendered, a css transition started by adding the hover
+			// class never progresses and the computed style keeps the start value.
+
+			if ( element instanceof HTMLButtonElement && element.style.transitionProperty !== 'none' ) {
+
+				element.style.transitionProperty = 'none';
+
+			}
+
+			return window.getComputedStyle( element );
+
+		}
+
 		function drawElement( element, style ) {
 
 			// Do not render invisible elements, comments and scripts.
@@ -485,7 +502,7 @@
 				width = rect.width;
 				height = rect.height;
 
-				style = window.getComputedStyle( element );
+				style = getStyleForElement( element );
 
 				// Get the border of the element used for fill and border
 
@@ -728,6 +745,10 @@
 
 					element.dispatchEvent( new MouseEvent( event, mouseEventInit ) );
 
+					// Simulated events don't trigger :hover, toggle a hover class on the buttons instead
+
+					if ( element instanceof HTMLButtonElement && event === 'mousemove' ) element.classList.toggle( 'hover', true );
+
 					if ( element instanceof HTMLInputElement && element.type === 'range' && ( event === 'mousedown' || event === 'click' ) ) {
 
 						const [ min, max ] = [ 'min', 'max' ].map( property => parseFloat( element[ property ] ) );
@@ -745,6 +766,10 @@
 						element.focus();
 
 					}
+
+				} else if ( element instanceof HTMLButtonElement ) {
+
+					element.classList.toggle( 'hover', false );
 
 				}
 
@@ -834,6 +859,10 @@
 			}
 			if (type === 'mouseleave' && this.activeRaycaster === raycaster) {
 				this.activeRaycaster = null;
+				_event.type = type;
+				_event.data.set( -1, -1 );
+				const mesh = this.el.getObject3D('html');
+				mesh.dispatchEvent( _event );
 			}
 			if (this.cursor) this.cursor.visible = false;
 			if (intersection) {
