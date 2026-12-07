@@ -1,10 +1,7 @@
-// This is a copy of https://github.com/mrdoob/three.js/blob/dd4a1378a06c826e19ae0ed1b2b609a76cdb930a/examples/jsm/interactive/HTMLMesh.js
+// This is a copy of https://github.com/mrdoob/three.js/blob/f359be808224b3ed6dbeb44091ac85ac16eda0cb/examples/jsm/interactive/HTMLMesh.js
 // with the following changes:
 // - window.dispatchEvent line commented, see the TODO below.
-// - https://github.com/mrdoob/three.js/commit/74c9b6068acce9a05a1e02e746b192bc0604c40f applied,
-//   with super.dispose() called only if it exists, to support older three.js versions.
-// - https://github.com/mrdoob/three.js/pull/35842 applied: resize the texture and
-//   the plane when the DOM element changes size.
+// - super.dispose() called only if it exists in HTMLMesh, to support older three.js versions.
 // Look at https://github.com/mrdoob/three.js/commits/dev/examples/jsm/interactive/HTMLMesh.js
 // to see if there are other changes that can be retrieved here.
 import {
@@ -130,8 +127,9 @@ class HTMLTexture extends CanvasTexture {
 		this.magFilter = LinearFilter;
 		this.generateMipmaps = false;
 
-		// Create an observer on the DOM, and run html2canvas update in the next loop
-		const observer = new MutationObserver( () => {
+		this.scheduleUpdate = null;
+
+		const scheduleUpdate = () => {
 
 			if ( ! this.scheduleUpdate ) {
 
@@ -140,12 +138,24 @@ class HTMLTexture extends CanvasTexture {
 
 			}
 
-		} );
+		};
+
+		// Create an observer on the DOM, and run html2canvas update in the next loop
+
+		const observer = new MutationObserver( scheduleUpdate );
+
+		// The state of form controls lives in properties (checked, value) which
+		// are not reported by MutationObserver, so listen to their events as well.
+
+		dom.addEventListener( 'input', scheduleUpdate );
+		dom.addEventListener( 'change', scheduleUpdate );
 
 		const config = { attributes: true, childList: true, subtree: true, characterData: true };
 		observer.observe( dom, config );
 
 		this.observer = observer;
+
+		this._scheduleUpdate = scheduleUpdate;
 
 	}
 
@@ -191,6 +201,9 @@ class HTMLTexture extends CanvasTexture {
 			this.observer.disconnect();
 
 		}
+
+		this.dom.removeEventListener( 'input', this._scheduleUpdate );
+		this.dom.removeEventListener( 'change', this._scheduleUpdate );
 
 		this.scheduleUpdate = clearTimeout( this.scheduleUpdate );
 
