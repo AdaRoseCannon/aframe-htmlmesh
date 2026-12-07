@@ -1,6 +1,10 @@
 // This is a copy of https://github.com/mrdoob/three.js/blob/dd4a1378a06c826e19ae0ed1b2b609a76cdb930a/examples/jsm/interactive/HTMLMesh.js
 // with the following changes:
 // - window.dispatchEvent line commented, see the TODO below.
+// - https://github.com/mrdoob/three.js/commit/74c9b6068acce9a05a1e02e746b192bc0604c40f applied,
+//   with super.dispose() called only if it exists, to support older three.js versions.
+// - https://github.com/mrdoob/three.js/pull/35842 applied: resize the texture and
+//   the plane when the DOM element changes size.
 // Look at https://github.com/mrdoob/three.js/commits/dev/examples/jsm/interactive/HTMLMesh.js
 // to see if there are other changes that can be retrieved here.
 import {
@@ -46,38 +50,69 @@ class HTMLMesh extends Mesh {
 
 		super( geometry, material );
 
-		function onEvent( event ) {
+		/**
+		 * Forwards the mesh's pointer events to the DOM element.
+		 *
+		 * @private
+		 * @type {Function}
+		 */
+		this._onEvent = onEvent.bind( this );
 
-			material.map.dispatchDOMEvent( event );
-
-		}
-
-		this.addEventListener( 'mousedown', onEvent );
-		this.addEventListener( 'mousemove', onEvent );
-		this.addEventListener( 'mouseup', onEvent );
-		this.addEventListener( 'click', onEvent );
+		this.addEventListener( 'mousedown', this._onEvent );
+		this.addEventListener( 'mousemove', this._onEvent );
+		this.addEventListener( 'mouseup', this._onEvent );
+		this.addEventListener( 'click', this._onEvent );
 
 		/**
-		 * Frees the GPU-related resources allocated by this instance and removes all event listeners.
-		 * Call this method whenever this instance is no longer used in your app.
+		 * Resizes the plane when the DOM element changes its size.
+		 *
+		 * @private
+		 * @type {Function}
 		 */
-		this.dispose = function () {
+		this._onResize = onResize.bind( this );
 
-			geometry.dispose();
-			material.dispose();
-
-			material.map.dispose();
-
-			canvases.delete( dom );
-
-			this.removeEventListener( 'mousedown', onEvent );
-			this.removeEventListener( 'mousemove', onEvent );
-			this.removeEventListener( 'mouseup', onEvent );
-			this.removeEventListener( 'click', onEvent );
-
-		};
+		texture.addEventListener( 'resize', this._onResize );
 
 	}
+
+	/**
+	 * Frees the GPU-related resources allocated by this instance and removes all event listeners.
+	 * Call this method whenever this instance is no longer used in your app.
+	 */
+	dispose() {
+
+		// Object3D.dispose() doesn't exist in older three.js versions
+		if ( super.dispose ) super.dispose();
+
+		this.geometry.dispose();
+		this.material.dispose();
+
+		this.material.map.removeEventListener( 'resize', this._onResize );
+		this.material.map.dispose();
+
+		canvases.delete( this.material.map.dom );
+
+		this.removeEventListener( 'mousedown', this._onEvent );
+		this.removeEventListener( 'mousemove', this._onEvent );
+		this.removeEventListener( 'mouseup', this._onEvent );
+		this.removeEventListener( 'click', this._onEvent );
+
+	}
+
+}
+
+function onEvent( event ) {
+
+	this.material.map.dispatchDOMEvent( event );
+
+}
+
+function onResize() {
+
+	const image = this.material.map.image;
+
+	this.geometry.dispose();
+	this.geometry = new PlaneGeometry( image.width * 0.001, image.height * 0.001 );
 
 }
 
@@ -126,7 +161,23 @@ class HTMLTexture extends CanvasTexture {
 
 	update() {
 
+		const width = this.image.width;
+		const height = this.image.height;
+
 		this.image = html2canvas( this.dom );
+
+		if ( this.image.width !== width || this.image.height !== height ) {
+
+			// The GPU texture keeps the size it was allocated with. Texture.dispose() only
+			// releases it (unlike HTMLTexture.dispose(), the observer and listeners stay),
+			// and the next upload allocates it again with the new size.
+
+			super.dispose();
+
+			this.dispatchEvent( { type: 'resize' } );
+
+		}
+
 		this.needsUpdate = true;
 
 		this.scheduleUpdate = null;
