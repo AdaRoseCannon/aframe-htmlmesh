@@ -26,6 +26,21 @@
 			position:absolute;
 			inset:auto 0 0 0;
 		}
+		#dom-overlay button {
+			padding: 0.5em 1em;
+			border: 1px solid hotpink;
+			border-radius: 0.5em;
+			background: white;
+			color: #333333;
+			/* Not visible: the html component disables the transitions on the buttons, see the README */
+			transition: background-color 150ms;
+		}
+		/* :hover is for the page, the html component adds the hover class when the cursor is on a button in the scene */
+		#dom-overlay button:hover,
+		#dom-overlay button.hover {
+			background: hotpink;
+			color: white;
+		}
     </style>
 	<script src="aframe-master.js"></script>
 	<script src="https://cdn.jsdelivr.net/npm/handy-work@3.1.12/build/handy-controls.min.js"></script>
