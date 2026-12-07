@@ -2,7 +2,7 @@
 // with the following changes:
 // - window.dispatchEvent line commented, see the TODO below.
 // - super.dispose() called only if it exists in HTMLMesh, to support older three.js versions.
-// - https://github.com/mrdoob/three.js/pull/35870 applied (not merged yet): draw wrapped text line by line.
+// - https://github.com/mrdoob/three.js/pull/35870 applied: draw wrapped text line by line.
 // Look at https://github.com/mrdoob/three.js/commits/dev/examples/jsm/interactive/HTMLMesh.js
 // to see if there are other changes that can be retrieved here.
 import {

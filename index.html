@@ -103,7 +103,7 @@
 		<a-entity text="value:Hello" position="0 1.5 -1" id="textEl"></a-entity>
 		<a-entity text="" position="0 1.4 -1" id="numberEl"></a-entity>
 		<a-entity html="cursor:#cursor;html:#my-interface" shadow position="0.25 1.5 -0.5"></a-entity>
-		<a-entity html="cursor:#cursor;html:#wrap-test" shadow position="-0.25 1.5 -0.5"></a-entity>
+		<a-entity html="cursor:#cursor;html:#wrap-test" shadow position="0.54 1.5 -0.4" rotation="0 -45 0"></a-entity>
 	</a-scene>
 
 	<div id="dom-overlay">
@@ -139,7 +139,7 @@
 			</fieldset>
 			<button onclick="AFRAME.scenes[0].exitVR()" style="display: block;">Exit Immersive</button>
 		</section>
-		<section id="wrap-test" style="position: relative; width:300px; display: inline-block; vertical-align: top; background:#222; color:#eee; font:12px/1.4 sans-serif; padding:6px; margin:0;">
+		<section id="wrap-test" style="position: absolute; left: -9999px; width:300px; display: inline-block; vertical-align: top; background:#222; color:#eee; font:12px/1.4 sans-serif; padding:6px; margin:0;">
 			<div>This is a long English sentence used to check whether wrapped lines after the first one are drawn by HTMLMesh.</div>
 			<div style="margin-top:8px">これは折り返しの確認用の長い日本語の文です。HTMLMesh に描いたときに二行目以降がどう出るかを見ます。</div>
 			<button style="margin-top:8px;width:150px">Reset all settings to their default values</button>
