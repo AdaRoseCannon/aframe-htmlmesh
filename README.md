@@ -50,9 +50,9 @@ button.hover {
 }
 ```
 
-CSS transitions are disabled on the buttons (the component sets `transition-property: none` on them),
-the style changes immediately. The element is drawn only once when the class changes, not during the
-transition, and in VR the page is not rendered so a transition would never progress.
+When the component adds or removes the hover class, it finishes the CSS transitions this starts on
+the button, the style changes immediately. The element is drawn only once when the class changes, not
+during the transition, and in VR the page is not rendered so a transition would never progress.
 
 <!--DOCS-->
 ### html component
