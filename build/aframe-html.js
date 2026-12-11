@@ -419,21 +419,6 @@
 
 		}
 
-		function getStyleForElement( element ) {
-
-			// In VR the page is not rendered, a css transition started by adding the hover
-			// class never progresses and the computed style keeps the start value.
-
-			if ( element instanceof HTMLButtonElement && element.style.transitionProperty !== 'none' ) {
-
-				element.style.transitionProperty = 'none';
-
-			}
-
-			return window.getComputedStyle( element );
-
-		}
-
 		function drawElement( element, style ) {
 
 			// Do not render invisible elements, comments and scripts.
@@ -502,7 +487,7 @@
 				width = rect.width;
 				height = rect.height;
 
-				style = getStyleForElement( element );
+				style = window.getComputedStyle( element );
 
 				// Get the border of the element used for fill and border
 
@@ -719,6 +704,19 @@
 
 	}
 
+	function setHover( element, value ) {
+
+		if ( element.classList.contains( 'hover' ) === value ) return;
+
+		element.classList.toggle( 'hover', value );
+
+		// In VR the page is not rendered, a css transition started by the hover class
+		// never progresses and the computed style keeps the start value, so finish it.
+
+		for ( const animation of element.getAnimations() ) animation.finish();
+
+	}
+
 	function htmlevent( element, event, x, y ) {
 
 		const mouseEventInit = {
@@ -747,7 +745,7 @@
 
 					// Simulated events don't trigger :hover, toggle a hover class on the buttons instead
 
-					if ( element instanceof HTMLButtonElement && event === 'mousemove' ) element.classList.toggle( 'hover', true );
+					if ( element instanceof HTMLButtonElement && event === 'mousemove' ) setHover( element, true );
 
 					if ( element instanceof HTMLInputElement && element.type === 'range' && ( event === 'mousedown' || event === 'click' ) ) {
 
@@ -769,7 +767,7 @@
 
 				} else if ( element instanceof HTMLButtonElement ) {
 
-					element.classList.toggle( 'hover', false );
+					setHover( element, false );
 
 				}
 
